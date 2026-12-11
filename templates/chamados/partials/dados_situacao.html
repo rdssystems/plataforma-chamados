@@ -1,0 +1,26 @@
+{% load consulta %}
+<dl class="dados-chamado mb-0">
+    <dt>Status atual</dt>
+    <dd>{% include 'chamados/partials/selo_status.html' with chamado=chamado %}</dd>
+    <dt>Responsável</dt>
+    <dd>
+        {% if chamado.responsavel %}
+        <span class="d-inline-flex align-items-center gap-2">{% include 'partials/avatar.html' with pessoa=chamado.responsavel tamanho='sm' %}{{ chamado.responsavel.get_full_name|default:chamado.responsavel.username }}</span>
+        {% else %}<span class="selo selo-atencao"><i class="bi bi-person-exclamation" aria-hidden="true"></i>Sem responsável</span>{% endif %}
+    </dd>
+    <dt>Prazo</dt>
+    <dd>
+        {% if chamado.prazo %}
+            {% if chamado.esta_atrasado %}<span class="atrasado"><i class="bi bi-clock-history" aria-hidden="true"></i> {{ chamado.prazo|date:"d/m/Y" }} · atrasado</span>
+            {% else %}{{ chamado.prazo|date:"d/m/Y" }}{% endif %}
+        {% else %}<span class="text-muted">Sem prazo definido</span>{% endif %}
+    </dd>
+    <dt>Iniciado em</dt>
+    <dd>{{ chamado.iniciado_em|date:"d/m/Y H:i"|default:"—" }}</dd>
+    <dt>Concluído em</dt>
+    <dd>{{ chamado.concluido_em|date:"d/m/Y H:i"|default:"—" }}</dd>
+    {% if chamado.tempo_resolucao %}
+    <dt>Tempo total de resolução</dt>
+    <dd>{{ chamado.tempo_resolucao|duracao }}</dd>
+    {% endif %}
+</dl>

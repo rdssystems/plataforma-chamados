@@ -307,3 +307,39 @@ class TestKanban:
         c.refresh_from_db()
         assert c.status == Chamado.STATUS_ABERTO
 
+
+
+@pytest.mark.django_db
+class TestKanbanDetalhes:
+    """Ícone do card que abre os detalhes do chamado numa janela."""
+
+    @pytest.fixture
+    def chamado(self, plataforma, admin_user, dev_1):
+        return Chamado.objects.create(
+            titulo='Erro "grave" <b>no</b> login', descricao='Passo 1\n<script>alert(1)</script>',
+            plataforma=plataforma, criado_por=admin_user, responsavel=dev_1)
+
+    def test_card_tem_icone_de_detalhes(self, client, chamado, admin_user):
+        client.force_login(admin_user)
+        html = client.get(reverse('chamados:kanban')).content.decode()
+        assert f'data-url="{reverse("chamados:chamado_detalhe_rapido", args=[chamado.pk])}"' in html
+        assert f'aria-label="Ver detalhes de {chamado.codigo}"' in html
+        assert 'data-titulo="Erro &quot;grave&quot; &lt;b&gt;no&lt;/b&gt; login"' in html
+        assert 'id="modal-detalhes"' in html
+
+    def test_detalhes_mostram_os_dados_e_nao_a_pagina_inteira(self, client, chamado, dev_1):
+        chamado.comentarios.create(autor=dev_1, texto='Já estou olhando.')
+        client.force_login(dev_1)
+        res = client.get(reverse('chamados:chamado_detalhe_rapido', args=[chamado.pk]))
+        html = res.content.decode()
+        assert res.status_code == 200
+        for trecho in ('Passo 1', 'Portal ERP', 'Já estou olhando.', 'Sem prazo definido', 'dev_alice'):
+            assert trecho in html
+        assert '&lt;script&gt;' in html and '<script' not in html
+        assert '<html' not in html and '<form' not in html
+
+    def test_detalhes_respeitam_a_permissao_do_chamado(self, client, chamado, dev_2):
+        url = reverse('chamados:chamado_detalhe_rapido', args=[chamado.pk])
+        assert client.get(url).status_code == 302
+        client.force_login(dev_2)
+        assert client.get(url).status_code == 403

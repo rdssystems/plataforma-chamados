@@ -218,6 +218,11 @@ class ChamadoDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
+class ChamadoDetalheRapidoView(ChamadoDetailView):
+    """Detalhes só para leitura, abertos em janela no Kanban (mesma permissão da tela)."""
+    template_name = 'chamados/partials/detalhe_rapido.html'
+
+
 class ChamadoCreateView(LoginRequiredMixin, CreateView):
     model = Chamado
     form_class = ChamadoForm

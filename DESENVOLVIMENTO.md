@@ -131,6 +131,11 @@ O `.env.production` fica só na VPS (ignorado pelo git); o modelo é `.env.vps.e
   - Validação: 106 testes; painel (com gráficos), listagem, kanban, detalhe, login, celular (390px) e PDF conferidos em prints.
 - **Deploy na VPS (GitHub + `./atualizar.sh`)**: produção foi de `839b01b` para `dad3447` (chat flutuante e foto de perfil já estavam; entram a ardósia e o diário). Backup antes: `/DATA/Backup/plataforma-chamados/antes-de-atualizar-20261125-155113.dump`. Sem migrações. Conferido de fora: login 200, `secretaria.css?v=20261125-1` com `--cor-primaria: #394e68`, gráficos com a linha "Abertos" em `#3a70ac`.
 
+### 2026-12-11
+- **Kanban: ícone de detalhes no card.** O olho ao lado do código abre uma janela com descrição, situação, anexos e comentários, sem sair do quadro; o botão "Abrir chamado completo" leva à tela do chamado. Só leitura, com a mesma permissão da tela (`ChamadoDetalheRapidoView`, em `/chamados/<id>/detalhes/`). Código em `static/js/kanban_detalhes.js` e `templates/chamados/partials/detalhe_rapido.html`; os dados da situação viraram `dados_situacao.html`, usado também na tela do chamado.
+- Corrigida a segunda barra de rolagem vertical no quadro do Kanban (já existia: textos só para leitor de tela vazavam das colunas).
+  - Validação: 109 testes (3 novos); 14 verificações no Edge real (clique, teclado, Esc, foco, chamado inexistente, sessão encerrada, arrastar, celular).
+
 ## Pendências / próximos passos
 - [ ] Testar o chat flutuante com usuários reais e em aparelho físico (percurso completo por teclado incluído).
 - [ ] Decidir se o `front-rules.md` (padrão da Secretaria) entra no repositório.

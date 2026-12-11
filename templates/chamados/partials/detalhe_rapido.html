@@ -1,0 +1,43 @@
+{% comment %}Detalhes do chamado só para leitura, abertos em janela no Kanban.{% endcomment %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    {% include 'chamados/partials/selo_prioridade.html' with chamado=chamado %}
+    {% include 'chamados/partials/selo_plataforma.html' with plataforma=chamado.plataforma %}
+    <span class="selo selo-neutro">{{ chamado.get_tipo_display }}</span>
+</div>
+<div class="row g-4">
+    <div class="col-md-8">
+        <h3 class="h6 mb-2">Descrição</h3>
+        <div class="descricao-chamado texto-livre">{{ chamado.descricao }}</div>
+        <p class="small text-muted mt-2 mb-0">Aberto por <strong>{{ chamado.criado_por.get_full_name|default:chamado.criado_por.username }}</strong> em {{ chamado.criado_em|date:"d/m/Y \à\s H:i" }}</p>
+    </div>
+    <div class="col-md-4">
+        <h3 class="h6 mb-2">Situação</h3>
+        {% include 'chamados/partials/dados_situacao.html' %}
+    </div>
+</div>
+{% if anexos %}
+<h3 class="h6 mt-4 mb-2">Anexos <span class="badge text-bg-light border">{{ anexos|length }}</span></h3>
+{% for anexo in anexos %}
+<div class="painel-linha">
+    <div class="small fw-semibold text-break"><i class="bi bi-file-earmark text-muted" aria-hidden="true"></i> {{ anexo.nome_original }}</div>
+    <a href="{% url 'chamados:anexo_download' chamado.pk anexo.pk %}" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-download" aria-hidden="true"></i> Baixar<span class="visually-hidden"> {{ anexo.nome_original }}</span></a>
+</div>
+{% endfor %}
+{% endif %}
+<h3 class="h6 mt-4 mb-2">Comentários <span class="badge text-bg-light border">{{ comentarios|length }}</span></h3>
+{% for com in comentarios %}
+<div class="painel-linha align-items-start">
+    <div class="d-flex gap-2 w-100">
+        {% include 'partials/avatar.html' with pessoa=com.autor tamanho='sm' %}
+        <div class="flex-grow-1 min-w-0">
+            <div class="d-flex flex-wrap justify-content-between gap-2 small">
+                <strong>{{ com.autor.get_full_name|default:com.autor.username }}</strong>
+                <span class="text-muted text-nowrap">{{ com.criado_em|date:"d/m/Y H:i" }}</span>
+            </div>
+            <p class="small mb-0 mt-1 texto-livre">{{ com.texto }}</p>
+        </div>
+    </div>
+</div>
+{% empty %}
+<p class="small text-muted mb-0">Nenhum comentário ainda.</p>
+{% endfor %}
