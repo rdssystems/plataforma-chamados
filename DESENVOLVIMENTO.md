@@ -135,6 +135,7 @@ O `.env.production` fica só na VPS (ignorado pelo git); o modelo é `.env.vps.e
 - **Kanban: ícone de detalhes no card.** O olho ao lado do código abre uma janela com descrição, situação, anexos e comentários, sem sair do quadro; o botão "Abrir chamado completo" leva à tela do chamado. Só leitura, com a mesma permissão da tela (`ChamadoDetalheRapidoView`, em `/chamados/<id>/detalhes/`). Código em `static/js/kanban_detalhes.js` e `templates/chamados/partials/detalhe_rapido.html`; os dados da situação viraram `dados_situacao.html`, usado também na tela do chamado.
 - Corrigida a segunda barra de rolagem vertical no quadro do Kanban (já existia: textos só para leitor de tela vazavam das colunas).
   - Validação: 109 testes (3 novos); 14 verificações no Edge real (clique, teclado, Esc, foco, chamado inexistente, sessão encerrada, arrastar, celular).
+- **Deploy na VPS (GitHub + `./atualizar.sh`)**: produção foi de `dad3447` para `97c0baa`. Backup antes: `/DATA/Backup/plataforma-chamados/antes-de-atualizar-20261211-144925.dump`. Sem migrações.
 
 ## Pendências / próximos passos
 - [ ] Testar o chat flutuante com usuários reais e em aparelho físico (percurso completo por teclado incluído).
