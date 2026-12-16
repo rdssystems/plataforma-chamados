@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'dashboard.apps.DashboardConfig',
     'relatorios.apps.RelatoriosConfig',
     'chat.apps.ChatConfig',
+    'infra.apps.InfraConfig',
 ]
 
 MIDDLEWARE = [
@@ -77,6 +78,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'notificacoes.context_processors.notificacoes_context',
                 'chat.context_processors.chat_context',
+                'infra.context_processors.acesso_infra',
             ],
         },
     },

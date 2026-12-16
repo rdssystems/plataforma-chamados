@@ -1,0 +1,7 @@
+{% if servidor.estado == 'recente' %}
+<span class="infra-estado infra-recente"><i class="bi bi-activity" aria-hidden="true"></i> Sinal recente</span>
+{% elif servidor.estado == 'desatualizado' %}
+<span class="infra-estado infra-desatualizado"><i class="bi bi-clock-history" aria-hidden="true"></i> Desatualizado</span>
+{% else %}
+<span class="infra-estado infra-desconhecido"><i class="bi bi-question-circle" aria-hidden="true"></i> Desconhecido</span>
+{% endif %}

@@ -2,6 +2,8 @@
 
 Sistema web completo de triagem, acompanhamento e relatórios de chamados técnicos desenvolvido em **Django 5.x** e **Python 3.12+**, seguindo rigorosamente a especificação técnica do projeto.
 
+O [InfraMonitor](InfraMonitor/README.md) usa as mesmas contas em `/inframonitor/`. O superadministrador cadastra servidores, vincula plataformas e libera a consulta por servidor. A [instalação opcional do coletor](InfraMonitor/DEPLOYMENT.md) habilita leituras de hardware, histórico e inventário Docker em um host Linux.
+
 ---
 
 ## 🚀 Tecnologias Utilizadas
@@ -153,6 +155,7 @@ pytest -v
 ├── config/             # Configurações do projeto, URLs globais e WSGI/ASGI
 ├── accounts/           # Modelo Usuario customizado, auth, CRUD de equipe e middleware
 ├── plataformas/        # Cadastro e gestão de plataformas/sistemas com cores
+├── infra/              # InfraMonitor, servidores, permissões por servidor e sinais de agentes
 ├── chamados/           # Chamados, transições de status (services.py), kanban, comentários e anexos
 ├── dashboard/          # Cards de indicadores, endpoint dos gráficos (ECharts em static/js/dashboard_graficos.js) e listas de atenção
 ├── relatorios/         # Serviço unificado de métricas (services.py) e exportadores (Excel e PDF)

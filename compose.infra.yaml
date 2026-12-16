@@ -1,0 +1,50 @@
+# Camada opcional para um host Linux. Usa a imagem criada por "compose build web".
+services:
+  coletor:
+    image: ${COMPOSE_PROJECT_NAME}-web
+    pull_policy: never
+    command: ["python", "-I", "-B", "/app/agent/coletor.py"]
+    restart: unless-stopped
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    group_add: ["${DOCKER_GID:?Defina o grupo do socket Docker}"]
+    mem_limit: 96m
+    cpus: 0.25
+    volumes:
+      - infra_fila:/var/lib/infra-fila
+      # O socket é privilegiado mesmo com :ro. Somente o coletor tem acesso.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /proc/stat:/host/proc/stat:ro
+      - /proc/meminfo:/host/proc/meminfo:ro
+      - /proc/uptime:/host/proc/uptime:ro
+      - /sys/class/hwmon:/host/sys/class/hwmon:ro
+      - /sys/class/power_supply:/host/sys/class/power_supply:ro
+      - /sys/devices:/host/sys/devices:ro
+      - /sys/class/net/${INFRA_INTERFACE:-eth0}/statistics:/host/rede:ro
+      # A pasta do coletor está na partição de dados. Não montar todo o /DATA.
+      - ./agent:/host/dados:ro
+  ingestao:
+    image: ${COMPOSE_PROJECT_NAME}-web
+    pull_policy: never
+    command: ["python", "manage.py", "consumir_infra"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
+    cpus: 0.35
+    environment:
+      DEBUG: "False"
+      SECRET_KEY: ${SECRET_KEY:?Defina SECRET_KEY}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    volumes:
+      - infra_fila:/var/lib/infra-fila:ro
+      - infra_credencial:/var/lib/infra-credencial
+    depends_on:
+      web:
+        condition: service_healthy
+volumes:
+  infra_fila:
+  infra_credencial:

@@ -3,6 +3,9 @@
 <li class="nav-item"><a class="nav-link{% if rm.namespace == 'chamados' and rm.url_name != 'kanban' %} active{% endif %}" href="{% url 'chamados:chamado_list' %}"{% if rm.namespace == 'chamados' and rm.url_name != 'kanban' %} aria-current="page"{% endif %}><i class="bi bi-list-check d-lg-none" aria-hidden="true"></i> Chamados</a></li>
 <li class="nav-item"><a class="nav-link{% if rm.url_name == 'kanban' %} active{% endif %}" href="{% url 'chamados:kanban' %}"{% if rm.url_name == 'kanban' %} aria-current="page"{% endif %}><i class="bi bi-kanban d-lg-none" aria-hidden="true"></i> Kanban</a></li>
 <li class="nav-item"><a class="nav-link{% if rm.namespace == 'chat' %} active{% endif %}" href="{% url 'chat:index' %}"{% if rm.namespace == 'chat' %} aria-current="page"{% endif %}><i class="bi bi-chat-dots d-lg-none" aria-hidden="true"></i> Chat <span class="badge rounded-pill text-bg-light{% if not chat_nao_lidas_count %} d-none{% endif %}" data-contador-chat><span class="visually-hidden">Mensagens não lidas: </span><span data-contador-valor>{{ chat_nao_lidas_count }}</span></span></a></li>
+{% if infra_disponivel %}
+<li class="nav-item"><a class="nav-link link-infra{% if rm.namespace == 'infra' %} active{% endif %}" href="{% url 'infra:painel' %}"{% if rm.namespace == 'infra' %} aria-current="page"{% endif %}><i class="bi bi-activity d-lg-none" aria-hidden="true"></i> InfraMonitor</a></li>
+{% endif %}
 {% if user.is_admin %}
 <li class="nav-item"><a class="nav-link{% if rm.namespace == 'relatorios' %} active{% endif %}" href="{% url 'relatorios:relatorio' %}"{% if rm.namespace == 'relatorios' %} aria-current="page"{% endif %}><i class="bi bi-file-earmark-bar-graph d-lg-none" aria-hidden="true"></i> Relatórios</a></li>
 {% endif %}

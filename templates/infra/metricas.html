@@ -1,0 +1,90 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="d-flex align-items-center flex-wrap gap-2">
+        {% include 'infra/estado.html' %}
+        <span class="small text-muted">Último sinal · {{ servidor.ultimo_sinal|date:"d/m/Y H:i:s"|default:"Sem registro" }}</span>
+    </div>
+    <a href="{{ request.get_full_path }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Atualizar</a>
+</div>
+{% if leitura %}
+<section class="mb-3" aria-label="Recursos do servidor">
+    {% include 'infra/recursos.html' %}
+</section>
+<div class="row g-3 mb-3">
+    <div class="col-lg-8">
+        <section class="card card-body shadow-sm h-100">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h2 class="h5 mb-0">Histórico de uso</h2>
+                {% if serie %}
+                <div class="btn-group" role="group" aria-label="Período">
+                    {% for valor, rotulo in serie.periodos.items %}
+                    <a href="{% querystring horas=valor %}" class="btn btn-sm {% if valor == serie.periodo %}btn-primary{% else %}btn-outline-primary{% endif %}" {% if valor == serie.periodo %}aria-current="true"{% endif %}>{{ rotulo }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% if not serie %}
+            <p class="mt-3">Período inválido. <a href="{% querystring horas=None %}">Usar última hora</a></p>
+            {% elif serie.tabela %}
+            <div class="my-3 small d-flex gap-3"><span class="infra-cpu">● CPU</span><span class="infra-ram">● RAM</span></div>
+            <div class="infra-grafico">
+                <div class="d-flex flex-column justify-content-between text-muted small"><span>100%</span><span>50%</span><span>0%</span></div>
+                <svg viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Uso de CPU e RAM entre zero e cem por cento. Leituras disponíveis na tabela abaixo.">
+                    <path d="M0 0 H1000 M0 100 H1000 M0 200 H1000" fill="none" stroke="var(--cor-borda)" vector-effect="non-scaling-stroke"/>
+                    {% for linha in serie.linhas %}{% if linha %}
+                    <path class="{% if forloop.first %}infra-cpu{% else %}infra-ram{% endif %}" d="{{ linha }}" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" stroke-width="2.5"/>
+                    {% endif %}{% endfor %}
+                </svg>
+                <div class="d-flex justify-content-between small text-muted"><span>{{ serie.inicio|date:"d/m H:i" }}</span><span>{{ serie.fim|date:"d/m H:i" }}</span></div>
+            </div>
+            <details class="mt-3" id="historico-tabela">
+                <summary>Leituras em tabela ({{ serie.tabela|length }})</summary>
+                <div class="table-responsive infra-historico">
+                    <table class="table table-sm"><thead><tr><th scope="col">Data e hora</th><th scope="col">CPU (%)</th><th scope="col">RAM (%)</th></tr></thead>
+                    <tbody>{% for momento,cpu,ram in serie.tabela %}<tr><td>{{ momento|date:"d/m H:i:s" }}</td><td>{{ cpu|floatformat:1|default:"—" }}</td><td>{{ ram|floatformat:1|default:"—" }}</td></tr>{% endfor %}</tbody></table>
+                </div>
+            </details>
+            {% else %}<p class="text-muted mt-3">Sem leituras neste período.</p>{% endif %}
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="card card-body shadow-sm h-100">
+            <h2 class="h5 mb-3">Sensores e rede</h2>
+            <dl class="infra-sensores mb-0">
+                <dt>Alimentação</dt><dd>{% if leitura.dados.energia == 1 %}Na tomada{% elif leitura.dados.energia == 0 %}Desconectada{% else %}—{% endif %}</dd>
+                <dt>Bateria</dt><dd>{% if leitura.dados.bateria != None %}{{ leitura.dados.bateria }}%{% else %}—{% endif %}</dd>
+                {% for nome, valor in leitura.dados.temperaturas.items %}<dt>{{ nome }}</dt><dd>{{ valor|floatformat:1 }} °C</dd>{% empty %}<dt>Temperaturas</dt><dd>—</dd>{% endfor %}
+                <dt>Recebido</dt><dd>{% if leitura.dados.rx != None %}{{ leitura.dados.rx|filesizeformat }}/s{% else %}—{% endif %}</dd>
+                <dt>Enviado</dt><dd>{% if leitura.dados.tx != None %}{{ leitura.dados.tx|filesizeformat }}/s{% else %}—{% endif %}</dd>
+            </dl>
+        </section>
+    </div>
+</div>
+<section class="card shadow-sm mb-3">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2 flex-wrap">
+        <h2 class="h5 mb-0">Containers Docker</h2>
+        {% if leitura.dados.containers != None %}<span class="small text-muted">{{ leitura.rodando }} de {{ leitura.dados.containers|length }} em execução</span>{% endif %}
+    </div>
+    {% if leitura.dados.containers %}
+    <div class="table-responsive">
+        <table class="table align-middle table-hover mb-0">
+            <thead><tr><th scope="col">Container</th><th scope="col">Estado</th><th scope="col">Saúde</th><th scope="col">CPU</th><th scope="col">Memória</th></tr></thead>
+            <tbody>
+            {% for item in leitura.dados.containers %}
+            <tr>
+                <th scope="row" class="infra-nome">{{ item.nome }}<span class="d-block small fw-normal text-muted">{{ item.imagem }}</span></th>
+                <td>{{ item.situacao }}</td><td>{{ item.verificacao }}</td>
+                <td>{% if item.cpu != None %}{{ item.cpu|floatformat:2 }}%{% else %}—{% endif %}</td>
+                <td>{% if item.ram != None %}{{ item.ram|filesizeformat }}{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="px-3 py-2 mb-0 small text-muted">CPU por núcleo, calculada entre duas coletas. O traço indica uma leitura indisponível ou uma verificação de saúde ausente.</p>
+    {% elif leitura.dados.containers == None %}
+    <p class="card-body mb-0 text-muted">Não foi possível consultar o Docker nesta coleta.</p>
+    {% else %}<p class="card-body mb-0 text-muted">Nenhum container encontrado.</p>{% endif %}
+</section>
+{% else %}
+<p class="alert alert-secondary">Aguardando a primeira coleta de hardware.</p>
+{% endif %}

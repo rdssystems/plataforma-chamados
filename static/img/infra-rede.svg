@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 308 144" fill="none">
+  <defs>
+    <pattern id="malha" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#c3d4f0" opacity=".25"/>
+    </pattern>
+    <g id="camada" stroke-linejoin="round" stroke-width="1.5">
+      <path d="M0 0 54-24l54 24-54 24z" fill="#567195"/>
+      <path d="M0 0v18l54 24 54-24V0L54 24z" fill="#304561"/>
+      <path d="M54 24v18M9 13l18 8m42 5 29-13"/>
+      <path d="m35 24 2 1m5 2 2 1" stroke="#9de2e1" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="308" height="144" fill="url(#malha)"/>
+  <g stroke="#a1bedb" stroke-width="1.5">
+    <path d="M13 72h39l22 22h37m-73 26h47l19-19M295 62h-40l-31 31h-31m83 22h-36l-14-14h-30M69 28h30l19 19m116-27h-18l-19 19"/>
+    <g fill="#344964" stroke="#a2ddd9">
+      <circle cx="13" cy="72" r="4"/><circle cx="38" cy="120" r="4"/><circle cx="295" cy="62" r="4"/>
+      <circle cx="276" cy="115" r="4"/><circle cx="69" cy="28" r="4"/><circle cx="234" cy="20" r="4"/>
+    </g>
+  </g>
+  <g stroke="#d6e4f7">
+    <use href="#camada" x="100" y="88"/>
+    <use href="#camada" x="100" y="62"/>
+    <use href="#camada" x="100" y="36"/>
+  </g>
+  <path d="M127 36h14l4-5 8 12 6-17 6 10h15" stroke="#aff1e9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

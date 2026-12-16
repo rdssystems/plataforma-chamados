@@ -37,6 +37,7 @@ db.sqlite3-journal
 /staticfiles/
 
 # Environment
+.docker-local/
 .env
 .env.*
 !.env.example

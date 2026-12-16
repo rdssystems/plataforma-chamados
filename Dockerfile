@@ -20,8 +20,8 @@ COPY . .
 
 RUN addgroup --system --gid 10001 app \
     && adduser --system --uid 10001 --ingroup app app \
-    && mkdir -p /app/media /app/staticfiles \
-    && chown -R app:app /app
+    && mkdir -p /app/media /app/staticfiles /var/lib/infra-fila /var/lib/infra-credencial \
+    && chown -R app:app /app /var/lib/infra-fila /var/lib/infra-credencial
 
 USER app
 

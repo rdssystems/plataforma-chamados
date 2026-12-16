@@ -1,0 +1,27 @@
+{% extends 'infra/base.html' %}
+{% load static %}
+{% block title %}InfraMonitor{% endblock %}
+{% block content %}
+<header class="cabecalho-pagina infra-capa mb-4">
+    <div>
+        <p class="cabecalho-sobretitulo mb-2">Infraestrutura · Visão geral</p>
+        <h1 class="h3 mb-2">InfraMonitor</h1>
+        <p class="mb-0">Acompanhe a comunicação dos servidores e consulte as plataformas vinculadas.</p>
+        {% if user.is_superuser %}
+        <a href="{% url 'infra:novo' %}" class="btn btn-light mt-3"><i class="bi bi-plus-lg" aria-hidden="true"></i> Cadastrar servidor</a>
+        {% endif %}
+    </div>
+    <img src="{% static 'img/infra-rede.svg' %}" alt="" width="308" height="144">
+</header>
+<div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+    <h2 class="h5 mb-0">Comunicação dos agentes</h2>
+    <a class="btn btn-sm btn-outline-primary" href="{{ request.get_full_path }}"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Atualizar</a>
+</div>
+<div id="infra-falha" role="alert" class="alert alert-warning" hidden>Falha na atualização. Confira a conexão e atualize a página.</div>
+<div id="infra-leituras" hx-get="{{ request.get_full_path }}" hx-trigger="every 60s" hx-request='{"timeout":10000}'>
+    {% include 'infra/leituras.html' %}
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% static 'js/infra.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'infra/base.html' %}
+{% block title %}{% if servidor %}Editar servidor{% else %}Cadastrar servidor{% endif %} · InfraMonitor{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-xl-10">
+    <header class="cabecalho-pagina mb-4">
+        <div>
+            <a href="{% url 'infra:painel' %}" class="small"><i class="bi bi-arrow-left" aria-hidden="true"></i> InfraMonitor</a>
+            <h1 class="h4 mt-2">{% if servidor %}Editar servidor{% else %}Cadastrar servidor{% endif %}</h1>
+        </div>
+    </header>
+    {% include 'partials/form_erros.html' %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <section class="card card-body shadow-sm">
+                    <h2 class="h6 mb-3">Identificação</h2>
+                    {% include 'partials/campo.html' with campo=form.nome %}
+                    {% include 'partials/campo.html' with campo=form.host %}
+                    <div class="row">
+                        <div class="col-sm-6">{% include 'partials/campo.html' with campo=form.ambiente %}</div>
+                        <div class="col-sm-6">{% include 'partials/campo.html' with campo=form.tipo %}</div>
+                    </div>
+                    {% include 'partials/campo.html' with campo=form.sistema %}
+                    {% include 'partials/campo.html' with campo=form.localizacao %}
+                    {% include 'partials/campo.html' with campo=form.descricao %}
+                </section>
+            </div>
+            <div class="col-lg-5">
+                <div class="card card-body shadow-sm mb-3">
+                    <fieldset class="infra-opcoes">
+                        <legend class="h6">Plataformas vinculadas</legend>
+                        <p class="small text-muted">Selecione os sistemas hospedados neste servidor.</p>
+                        {% for opcao in form.plataformas %}{{ opcao }}{% empty %}
+                        <p class="small">Nenhuma plataforma disponível.</p>
+                        {% endfor %}
+                        <div id="id_plataformas-erro" class="invalid-feedback d-block">{{ form.plataformas.errors }}</div>
+                    </fieldset>
+                    <a class="small mt-3" href="{% url 'plataformas:plataforma_create' %}" target="_blank" rel="noopener">Cadastrar plataforma em outra aba <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+                    <p class="form-text mb-0">Após cadastrar, salve o servidor e edite o vínculo.</p>
+                </div>
+                <div class="card card-body shadow-sm">
+                    <fieldset class="infra-opcoes">
+                        <legend class="h6">Quem pode consultar</legend>
+                        <p class="small text-muted">Superadministradores já têm acesso. Selecione quem também poderá ver este servidor e as plataformas vinculadas.</p>
+                        {% for opcao in form.leitores %}{{ opcao }}{% empty %}
+                        <p class="small">Nenhum outro usuário ativo.</p>
+                        {% endfor %}
+                        <div id="id_leitores-erro" class="invalid-feedback d-block">{{ form.leitores.errors }}</div>
+                    </fieldset>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end flex-wrap gap-2 mt-3">
+            <a class="btn btn-outline-secondary" href="{% if servidor %}{% url 'infra:detalhe' servidor.pk %}{% else %}{% url 'infra:painel' %}{% endif %}">Cancelar</a>
+            <button class="btn btn-primary" type="submit">{% if servidor %}Salvar alterações{% else %}Salvar servidor{% endif %}</button>
+        </div>
+    </form>
+</div>
+</div>
+{% endblock %}

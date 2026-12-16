@@ -1,0 +1,78 @@
+{% extends 'infra/base.html' %}
+{% load static %}
+{% block title %}{{ servidor.nome }} · InfraMonitor{% endblock %}
+{% block content %}
+<header class="cabecalho-pagina mb-4">
+    <div>
+        <a href="{% url 'infra:painel' %}{% querystring horas=None %}" class="small"><i class="bi bi-arrow-left" aria-hidden="true"></i> InfraMonitor</a>
+        <h1 class="h4 mt-2 mb-1">{{ servidor.nome }}</h1>
+        <p class="mb-0 text-break">{{ servidor.host }} · {{ servidor.get_ambiente_display }}</p>
+    </div>
+    {% if user.is_superuser %}
+    <a class="btn btn-light" href="{% url 'infra:editar' servidor.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar servidor</a>
+    {% endif %}
+</header>
+<div id="infra-falha" role="alert" class="alert alert-warning" hidden>Não foi possível atualizar as leituras. <a href="{{ request.get_full_path }}">Tentar novamente</a></div>
+<div id="infra-leituras" hx-get="{{ request.get_full_path }}" hx-trigger="every 60s" hx-request='{"timeout":10000}'>
+    {% include 'infra/metricas.html' %}
+</div>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <section class="card card-body shadow-sm mb-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="h5 mb-0">Configuração do agente</h2>
+            </div>
+            <p class="small text-muted mb-0">{% if agente %}Credencial ativa na abertura desta página.{% else %}Nenhuma credencial ativa.{% endif %}</p>
+            {% if user.is_superuser %}
+            <div class="border-top pt-3 mt-3">
+                {% if agente %}
+                <p class="small">Credencial emitida em {{ agente.emitido_em|date:"d/m/Y · H:i" }}.</p>
+                <details>
+                    <summary class="text-danger">Revogar credencial</summary>
+                    <p class="small my-3">O agente deixará de enviar sinais até receber uma nova credencial. Esta ação é definitiva.</p>
+                    <form method="post" action="{% url 'infra:revogar' servidor.pk agente.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger">Confirmar revogação</button>
+                    </form>
+                </details>
+                {% else %}
+                <h3 class="h6">Emitir credencial</h3>
+                <p class="small text-muted">No terminal do projeto, substitua o caminho abaixo por um arquivo novo em uma pasta privada fora do projeto.</p>
+                <code class="infra-comando">python manage.py emitir_token_infra {{ servidor.pk }} "CAMINHO_DO_ARQUIVO"</code>
+                <p class="form-text mb-0">Guarde o arquivo para configurar o agente. O token não será exibido no painel.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </section>
+        <section class="card card-body shadow-sm">
+            <h2 class="h5 mb-3">Plataformas vinculadas</h2>
+            {% for plataforma in servidor.plataformas.all %}
+            <div class="painel-linha">
+                <div>{{ plataforma.nome }}</div>
+                {% if plataforma.ativa %}
+                <a class="btn btn-sm btn-outline-primary flex-shrink-0" href="{% url 'chamados:chamado_list' %}?plataforma={{ plataforma.pk }}">Ver chamados</a>
+                {% else %}<span class="small text-muted">Inativa</span>{% endif %}
+            </div>
+            {% empty %}
+            <p class="text-muted mb-0">Nenhuma plataforma vinculada.</p>
+            {% endfor %}
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="card card-body shadow-sm">
+            <h2 class="h5 mb-3">Dados do servidor</h2>
+            <dl class="infra-dados mb-0">
+                <dt>Tipo</dt><dd>{{ servidor.get_tipo_display|default:"Não informado" }}</dd>
+                <dt>Sistema operacional</dt><dd>{{ servidor.sistema|default:"Não informado" }}</dd>
+                <dt>Localização</dt><dd>{{ servidor.localizacao|default:"Não informada" }}</dd>
+                {% if servidor.descricao %}<dt>Descrição</dt><dd>{{ servidor.descricao|linebreaksbr }}</dd>{% endif %}
+                {% if user.is_superuser %}
+                <dt>Leitores adicionais</dt><dd>{% for leitor in servidor.leitores.all %}{{ leitor }}{% if not forloop.last %}, {% endif %}{% empty %}Nenhum{% endfor %}</dd>
+                {% endif %}
+                <dt>Cadastro atualizado em</dt><dd class="mb-0">{{ servidor.atualizado_em|date:"d/m/Y · H:i" }}</dd>
+            </dl>
+        </section>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/infra.js' %}" defer></script>{% endblock %}

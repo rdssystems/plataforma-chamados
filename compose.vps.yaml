@@ -62,7 +62,7 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     ports:
-      - "${WEB_PORT:-8030}:80"
+      - "${WEB_BIND_IP:-127.0.0.1}:${WEB_PORT:-8030}:80"
     volumes:
       - ./Caddyfile.vps:/etc/caddy/Caddyfile:ro
       - static_data:/srv/static:ro

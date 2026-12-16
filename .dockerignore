@@ -1,4 +1,5 @@
 .git
+.docker-local
 .venv
 venv
 env

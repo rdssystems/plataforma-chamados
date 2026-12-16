@@ -40,7 +40,8 @@ main() {
     BRANCH="master"
     PROJETO="plataforma-chamados"          # nome do projeto no compose.vps.yaml
     PASTA_BACKUP="/DATA/Backup/plataforma-chamados"
-    ENDERECO_VPS="100.124.217.8"           # IP da VPS na rede Tailscale
+    ENDERECO_VPS="localhost"
+    COMPOSE_ARGS=(-f "$ARQUIVO_COMPOSE")
 
     configurar_cores
     PERGUNTAR=1
@@ -55,6 +56,9 @@ main() {
     done
 
     cd "$PASTA_APP"
+    if [ -z "${DOCKER_CONFIG:-}" ] && ! docker compose version >/dev/null 2>&1; then
+        export DOCKER_CONFIG="$PASTA_APP/.docker-local"
+    fi
 
     # Docker precisa de root nesta VPS. Já o git deve rodar como o dono da pasta,
     # para os arquivos baixados não ficarem pertencendo ao root.
@@ -66,7 +70,11 @@ main() {
             GIT=(git -c "safe.directory=$PASTA_APP")
         fi
     else
-        DOCKER=(sudo docker)
+        if docker info --format '{{.ServerVersion}}' >/dev/null 2>&1; then
+            DOCKER=(docker)
+        else
+            DOCKER=(sudo docker)
+        fi
         GIT=(git)
     fi
 
@@ -85,6 +93,14 @@ main() {
 
     PORTA="$(grep -E '^WEB_PORT=' "$ARQUIVO_ENV" | cut -d= -f2 | tr -d '[:space:]' || true)"
     PORTA="${PORTA:-8030}"
+    ENDERECO_VPS="$(ler_env WEB_ACCESS_HOST)"
+    ENDERECO_VPS="${ENDERECO_VPS:-localhost}"
+    BIND="$(ler_env WEB_BIND_IP)"
+    TESTE_HOST="${BIND:-127.0.0.1}"
+    [ "$TESTE_HOST" != 0.0.0.0 ] || TESTE_HOST=127.0.0.1
+    if [ "$(ler_env INFRA_COLETOR)" = 1 ]; then
+        COMPOSE_ARGS+=(-f compose.infra.yaml)
+    fi
     ok "Pasta: $PASTA_APP"
     ok "Arquivos $ARQUIVO_COMPOSE e $ARQUIVO_ENV encontrados; app publicado na porta $PORTA."
 
@@ -144,9 +160,15 @@ main() {
     # =========================================================================
     # pg_dump roda dentro do container do Postgres; o arquivo (formato custom,
     # restaurável com pg_restore) é gravado na VPS, fora do Docker.
-    if [ -n "$(compose ps --status running -q db)" ]; then
+    BANCO_ATIVO="$(compose ps --status running -q db)"
+    if [ -n "$BANCO_ATIVO" ]; then
         # Pede a senha do sudo agora, para ela não ser pedida no meio do pipe abaixo.
-        [ "$(id -u)" -eq 0 ] || sudo -v
+        if [ -w "$PASTA_BACKUP" ] || { [ ! -e "$PASTA_BACKUP" ] && [ -w "$(dirname "$PASTA_BACKUP")" ]; }; then
+            BACKUP_LOCAL=1
+            umask 077
+        else
+            [ "$(id -u)" -eq 0 ] || sudo -v
+        fi
         sudo_se_preciso mkdir -p "$PASTA_BACKUP"
         BACKUP="$PASTA_BACKUP/antes-de-atualizar-$(date +%Y%m%d-%H%M%S).dump"
         compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
@@ -207,7 +229,7 @@ main() {
         info "Nenhuma migração nova."
     fi
 
-    CODIGO="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$PORTA/login/" || true)"
+    CODIGO="$(curl -s --retry 5 --retry-connrefused --retry-delay 2 --max-time 8 -o /dev/null -w '%{http_code}' "http://$TESTE_HOST:$PORTA/login/" || true)"
     if [ "$CODIGO" != "200" ]; then
         erro "A tela de login respondeu HTTP $CODIGO (esperado 200)."
         compose logs --tail 40 web proxy >&2
@@ -234,12 +256,16 @@ main() {
 # --- Funções auxiliares --------------------------------------------------------
 
 compose() {
-    "${DOCKER[@]}" compose -f "$ARQUIVO_COMPOSE" --env-file "$ARQUIVO_ENV" "$@"
+    "${DOCKER[@]}" compose "${COMPOSE_ARGS[@]}" --env-file "$ARQUIVO_ENV" "$@"
+}
+
+ler_env() {
+    grep -E "^$1=" "$ARQUIVO_ENV" | cut -d= -f2 | tr -d '[:space:]' || true
 }
 
 # Executa como root quando o script não está rodando como root (ex.: gravar em /DATA/Backup).
 sudo_se_preciso() {
-    if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi
+    if [ "$(id -u)" -eq 0 ] || [ "${BACKUP_LOCAL:-0}" = 1 ]; then "$@"; else sudo "$@"; fi
 }
 
 configurar_cores() {

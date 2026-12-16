@@ -1,0 +1,90 @@
+{% if not valido %}
+<div role="alert" class="alert alert-warning">
+    Filtro de situação inválido. <a href="{% url 'infra:painel' %}" class="alert-link">Ver todos os servidores</a>
+</div>
+{% else %}
+<div class="row row-cols-2 row-cols-xl-4 g-3 mb-4">
+    {% for valor, titulo, icone, descricao, quantidade in indicadores %}
+    <div class="col">
+        <a class="card infra-indicador infra-{{ valor|default:'todos' }} h-100 text-decoration-none shadow-sm"
+           href="{% url 'infra:painel' %}{% if valor %}?situacao={{ valor }}{% endif %}"
+           {% if filtro == valor %}aria-current="true"{% endif %}>
+            <span class="infra-rotulo">{{ titulo }}</span>
+            <span class="d-flex align-items-center justify-content-between my-2">
+                <span class="indicador-valor">{{ quantidade }}</span>
+                <i class="bi bi-{{ icone }} infra-icone" aria-hidden="true"></i>
+            </span>
+            <span class="indicador-detalhe">{{ descricao }}</span>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% if leitura %}
+<section class="mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <h2 class="h5 mb-0 text-break">{{ alvo.nome }}</h2>
+        <a class="btn btn-primary btn-sm" href="{% url 'infra:detalhe' alvo.pk %}{% querystring %}">Hardware e containers <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    {% include 'infra/recursos.html' %}
+</section>
+{% endif %}
+<section class="card shadow-sm" aria-labelledby="infra-lista">
+    <div class="card-header d-flex align-items-center flex-wrap justify-content-between gap-2">
+        <h2 class="h6 mb-0" id="infra-lista">Servidores <span class="text-muted">({{ pagina.paginator.count }})</span></h2>
+        <span class="small text-muted">Consulta em {{ agora|date:"d/m/Y · H:i:s" }}</span>
+    </div>
+    {% if pagina %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Servidor</th><th scope="col">Ambiente</th><th scope="col">Comunicação</th>
+                    <th scope="col">Último sinal</th><th scope="col"><span class="visually-hidden">Detalhes</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for servidor in pagina %}
+                <tr>
+                    <th scope="row" class="infra-nome">
+                        <a href="{% url 'infra:detalhe' servidor.pk %}{% querystring %}">{{ servidor.nome }}</a>
+                        <span class="d-block small text-muted fw-normal">{{ servidor.host }}</span>
+                    </th>
+                    <td>{{ servidor.get_ambiente_display }}</td>
+                    <td>{% include 'infra/estado.html' %}</td>
+                    <td>{{ servidor.ultimo_sinal|date:"d/m/Y H:i:s"|default:"Sem registro" }}</td>
+                    <td><a class="btn btn-sm btn-outline-primary" href="{% url 'infra:detalhe' servidor.pk %}{% querystring %}" aria-label="Ver detalhes de {{ servidor.nome }}">Detalhes</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% elif total %}
+    <div class="card-body text-center py-5">
+        <p>Nenhum servidor nesta situação.</p>
+        <a href="{% url 'infra:painel' %}" class="btn btn-outline-primary">Ver todos os servidores</a>
+    </div>
+    {% else %}
+    <div class="card-body infra-inicio">
+        <h3 class="h5 mb-4">Como conectar o primeiro servidor</h3>
+        <ol class="list-unstyled row gy-4 mb-0">
+            <li class="col-md-4">
+                <i class="bi bi-hdd-network" aria-hidden="true"></i>
+                <div><strong>1. Cadastre o servidor</strong><p>Informe o nome, o endereço e o ambiente. Vincule as plataformas que ele hospeda.</p></div>
+            </li>
+            <li class="col-md-4">
+                <i class="bi bi-key" aria-hidden="true"></i>
+                <div><strong>2. Emita a credencial</strong><p>Abra os detalhes do servidor e use o comando indicado para gerar um token privado.</p></div>
+            </li>
+            <li class="col-md-4">
+                <i class="bi bi-broadcast-pin" aria-hidden="true"></i>
+                <div><strong>3. Confira o primeiro sinal</strong><p>Quando o agente enviar o primeiro sinal autenticado, o horário aparecerá aqui.</p></div>
+            </li>
+        </ol>
+    </div>
+    {% endif %}
+</section>
+{% include 'partials/paginacao.html' with page_obj=pagina %}
+{% if total %}
+<p class="small text-muted mt-3">Um sinal recente confirma a comunicação do agente. A disponibilidade das aplicações ainda não é monitorada.</p>
+{% endif %}
+{% endif %}

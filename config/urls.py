@@ -2,8 +2,11 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from infra.api import heartbeat
 
 urlpatterns = [
+    path('inframonitor/', include('infra.urls')),
+    path('api/v1/agents/heartbeat/', heartbeat, name='infra_heartbeat'),
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),
     path('', include('plataformas.urls')),
