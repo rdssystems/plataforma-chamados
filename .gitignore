@@ -34,6 +34,11 @@ db.sqlite3-journal
 *.db
 *.db-journal
 /media/
+/backup-local/
+*.dump
+*.sql
+*.sql.gz
+*.dump.gz
 /staticfiles/
 
 # Environment

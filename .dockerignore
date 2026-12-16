@@ -17,6 +17,11 @@ __pycache__
 .coverage
 htmlcov
 media
+backup-local
+*.dump
+*.sql
+*.sql.gz
+*.dump.gz
 staticfiles
 .vscode
 .idea
