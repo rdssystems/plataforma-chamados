@@ -93,7 +93,9 @@ if REDIS_URL:
     CHANNEL_LAYERS = {
         'default': {
             'BACKEND': 'channels_redis.core.RedisChannelLayer',
-            'CONFIG': {'hosts': [REDIS_URL]},
+            # O channels_redis espera mensagens em blocos de 5 s, e o redis-py (>= 8) também
+            # desiste da leitura em 5 s por padrão: sem folga, o WebSocket cai a cada 5 s parado.
+            'CONFIG': {'hosts': [{'address': REDIS_URL, 'socket_timeout': 15}]},
         },
     }
 else:

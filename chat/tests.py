@@ -363,3 +363,18 @@ class TestChatFlutuante:
         client.force_login(alice)
         html = client.get(reverse('chat:usuarios')).content.decode()
         assert 'data-iniciar-conversa' in html
+
+
+def test_leitura_do_redis_tem_folga_sobre_a_espera_do_channels():
+    """Com o mesmo tempo (5 s), o WebSocket caía sempre que ficava parado."""
+    import os
+    import subprocess
+    import sys
+
+    from channels_redis.core import RedisChannelLayer
+
+    codigo = ("from django.conf import settings as s;"
+              "print(s.CHANNEL_LAYERS['default']['CONFIG']['hosts'][0]['socket_timeout'])")
+    ambiente = {**os.environ, 'REDIS_URL': 'redis://exemplo:6379/0', 'DJANGO_SETTINGS_MODULE': 'config.settings'}
+    saida = subprocess.run([sys.executable, '-c', codigo], env=ambiente, capture_output=True, text=True, check=True)
+    assert float(saida.stdout) > RedisChannelLayer.brpop_timeout
