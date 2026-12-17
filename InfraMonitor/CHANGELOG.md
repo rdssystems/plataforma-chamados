@@ -1,5 +1,12 @@
 # Histórico de mudanças
 
+## 17/12/2026 — Alertas e condições
+
+- Indicadores de condição nos cartões, sensores e containers. Central com filtros, eventos do incidente e entregas.
+- Migrações `infra.0003` e `notificacoes.0002`. O sino agora aceita eventos de infraestrutura e confere o acesso ao servidor em cada consulta.
+- Serviço de alertas com fila persistente e envio ao Discord. Verificador externo opcional preparado para outro equipamento.
+- Teste local com SQLite em memória por `python -m pytest -k "notific or infra or avisos"` com 46 testes aprovados. Migração de desenvolvimento verificada com backup e comparação dos registros originais. Compose validado com `config --no-env-resolution --quiet`.
+
 ## 16/12/2026 — Coleta do host
 
 - Inclusão de coleta por minuto, fila local, ingestão com credencial individual e migração `infra.0002_amostra`.

@@ -16,6 +16,7 @@
 <div id="infra-leituras" hx-get="{{ request.get_full_path }}" hx-trigger="every 60s" hx-request='{"timeout":10000}'>
     {% include 'infra/metricas.html' %}
 </div>
+{% include 'infra/legenda.html' %}
 <div class="row g-3">
     <div class="col-lg-7">
         <section class="card card-body shadow-sm mb-3">

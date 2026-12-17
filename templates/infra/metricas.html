@@ -3,8 +3,14 @@
         {% include 'infra/estado.html' %}
         <span class="small text-muted">Último sinal · {{ servidor.ultimo_sinal|date:"d/m/Y H:i:s"|default:"Sem registro" }}</span>
     </div>
-    <a href="{{ request.get_full_path }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Atualizar</a>
+    <div class="d-flex gap-2">
+        <a class="btn btn-sm {% if abertos %}btn-danger{% else %}btn-outline-primary{% endif %}" href="{% url 'infra:alertas' %}?servidor={{ servidor.pk }}"><i class="bi bi-bell" aria-hidden="true"></i> Alertas · {{ abertos|length }} em aberto</a>
+        <a href="{{ request.get_full_path }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Atualizar</a>
+    </div>
 </div>
+{% for incidente in abertos %}
+<div class="infra-aviso mb-2">{% include 'infra/ponto.html' with nivel=incidente.nivel only %}<strong>{{ incidente.recurso }}</strong> · {{ incidente.detalhe }} <span class="text-muted">desde {{ incidente.inicio|date:"d/m H:i" }}</span></div>
+{% endfor %}
 {% if leitura %}
 <section class="mb-3" aria-label="Recursos do servidor">
     {% include 'infra/recursos.html' %}
@@ -50,19 +56,19 @@
         <section class="card card-body shadow-sm h-100">
             <h2 class="h5 mb-3">Sensores e rede</h2>
             <dl class="infra-sensores mb-0">
-                <dt>Alimentação</dt><dd>{% if leitura.dados.energia == 1 %}Na tomada{% elif leitura.dados.energia == 0 %}Desconectada{% else %}—{% endif %}</dd>
-                <dt>Bateria</dt><dd>{% if leitura.dados.bateria != None %}{{ leitura.dados.bateria }}%{% else %}—{% endif %}</dd>
-                {% for nome, valor in leitura.dados.temperaturas.items %}<dt>{{ nome }}</dt><dd>{{ valor|floatformat:1 }} °C</dd>{% empty %}<dt>Temperaturas</dt><dd>—</dd>{% endfor %}
-                <dt>Recebido</dt><dd>{% if leitura.dados.rx != None %}{{ leitura.dados.rx|filesizeformat }}/s{% else %}—{% endif %}</dd>
-                <dt>Enviado</dt><dd>{% if leitura.dados.tx != None %}{{ leitura.dados.tx|filesizeformat }}/s{% else %}—{% endif %}</dd>
+                <dt>{% include 'infra/ponto.html' with item=leitura.condicoes.energia only %}Alimentação</dt><dd>{% if leitura.dados.energia == 1 %}Na tomada{% elif leitura.dados.energia == 0 %}Desconectada{% else %}—{% endif %}</dd>
+                <dt>{% include 'infra/ponto.html' with item=leitura.condicoes.bateria only %}Bateria</dt><dd>{% if leitura.dados.bateria != None %}{{ leitura.dados.bateria }}%{% else %}—{% endif %}</dd>
+                {% for nome, valor, condicao in leitura.sensores %}<dt>{% include 'infra/ponto.html' with item=condicao only %}{{ nome }}</dt><dd>{{ valor|floatformat:1 }} °C</dd>{% empty %}<dt>{% include 'infra/ponto.html' with nivel="indefinido" only %}Temperaturas</dt><dd>—</dd>{% endfor %}
+                <dt>{% include 'infra/ponto.html' with item=leitura.condicoes.rx only %}Recebido</dt><dd>{% if leitura.dados.rx != None %}{{ leitura.dados.rx|filesizeformat }}/s{% else %}—{% endif %}</dd>
+                <dt>{% include 'infra/ponto.html' with item=leitura.condicoes.tx only %}Enviado</dt><dd>{% if leitura.dados.tx != None %}{{ leitura.dados.tx|filesizeformat }}/s{% else %}—{% endif %}</dd>
             </dl>
         </section>
     </div>
 </div>
 <section class="card shadow-sm mb-3">
     <div class="card-header d-flex align-items-center justify-content-between gap-2 flex-wrap">
-        <h2 class="h5 mb-0">Containers Docker</h2>
-        {% if leitura.dados.containers != None %}<span class="small text-muted">{{ leitura.rodando }} de {{ leitura.dados.containers|length }} em execução</span>{% endif %}
+        <h2 class="h5 mb-0">{% include 'infra/ponto.html' with item=leitura.condicoes.docker only %}Containers Docker</h2>
+        {% if leitura.dados.containers != None %}<span class="small text-muted">{{ leitura.rodando }} de {{ leitura.dados.containers|length }} em execução · {{ leitura.verificados }} com saúde verificada</span>{% endif %}
     </div>
     {% if leitura.dados.containers %}
     <div class="table-responsive">
@@ -72,7 +78,7 @@
             {% for item in leitura.dados.containers %}
             <tr>
                 <th scope="row" class="infra-nome">{{ item.nome }}<span class="d-block small fw-normal text-muted">{{ item.imagem }}</span></th>
-                <td>{{ item.situacao }}</td><td>{{ item.verificacao }}</td>
+                <td class="text-nowrap">{% include 'infra/ponto.html' with item=item.condicao only %}{{ item.situacao }}</td><td class="text-nowrap">{% include 'infra/ponto.html' with nivel=item.saude_nivel only %}{{ item.verificacao }}</td>
                 <td>{% if item.cpu != None %}{{ item.cpu|floatformat:2 }}%{% else %}—{% endif %}</td>
                 <td>{% if item.ram != None %}{{ item.ram|filesizeformat }}{% else %}—{% endif %}</td>
             </tr>
@@ -80,7 +86,7 @@
             </tbody>
         </table>
     </div>
-    <p class="px-3 py-2 mb-0 small text-muted">CPU por núcleo, calculada entre duas coletas. O traço indica uma leitura indisponível ou uma verificação de saúde ausente.</p>
+    <p class="px-3 py-2 mb-0 small text-muted">CPU por núcleo, calculada entre duas coletas. O traço indica uma leitura indisponível. A coluna Saúde depende da verificação configurada no Docker.</p>
     {% elif leitura.dados.containers == None %}
     <p class="card-body mb-0 text-muted">Não foi possível consultar o Docker nesta coleta.</p>
     {% else %}<p class="card-body mb-0 text-muted">Nenhum container encontrado.</p>{% endif %}

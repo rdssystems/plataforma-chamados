@@ -1,0 +1,19 @@
+<details class="card card-body mb-3 small">
+    <summary class="fw-semibold">Cores e limites de alerta</summary>
+    <div class="d-flex gap-2 flex-wrap my-3">
+        {% include 'infra/ponto.html' with nivel='normal' texto=True only %}
+        {% include 'infra/ponto.html' with nivel='atencao' texto=True only %}
+        {% include 'infra/ponto.html' with nivel='alto' texto=True only %}
+        {% include 'infra/ponto.html' with nivel='critico' texto=True only %}
+        {% include 'infra/ponto.html' with nivel='indefinido' texto=True only %}
+    </div>
+    <p>As cores mostram a última leitura. Cinza indica dado ausente, antigo ou sem verificação. Um ponto verde na rede indica que o contador respondeu.</p>
+    <ul class="mb-0">
+        <li>CPU e RAM entram em atenção a 80%, uso alto a 90% e crítico a 98%. O alerta requer pelo menos 90% por 5 minutos. Swap tem apenas indicador visual.</li>
+        <li>Armazenamento gera alertas em 70%, 85% e 95% de uso.</li>
+        <li>CPU e núcleos entram em atenção a 75 °C. O alerta considera a CPU a partir de 85 °C. No SSD, os limites são 65 °C e 75 °C.</li>
+        <li>Energia externa desligada e bateria até 15% fora da tomada geram alertas.</li>
+        <li>Docker indisponível, container ausente, parado ou com falha de saúde por 2 minutos geram alertas. Sem coleta por mais de 3 minutos, o monitor sinaliza perda de comunicação.</li>
+        <li>O encerramento exige duas leituras normais, exceto na retomada da comunicação.</li>
+    </ul>
+</details>

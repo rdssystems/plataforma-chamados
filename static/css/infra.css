@@ -1,4 +1,14 @@
 .infra-medidor { height: .8rem; width: 100%; }
+.infra-cabecalho { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; }
+.infra-normal { --ponto: #148553; --letra: #106444; --papel: #e4f6ed; }
+.infra-atencao { --ponto: #d89a07; --letra: #775003; --papel: #fff4d1; }
+.infra-alto { --ponto: #db6517; --letra: #943707; --papel: #ffeddd; }
+.infra-critico { --ponto: #d32e43; --letra: #a51d30; --papel: #ffeaee; }
+.infra-indefinido { --ponto: #8592a1; --letra: #495667; --papel: #eef1f5; }
+.infra-sinal { display: inline-flex; align-items: center; vertical-align: middle; margin-right: .55rem; }
+.infra-ponto { width: .56rem; height: .56rem; border-radius: 50%; background: var(--ponto); display: inline-block; box-shadow: 0 0 0 3px var(--papel); }
+.infra-etiqueta { background: var(--papel); color: var(--letra); gap: .4rem; border-radius: 1rem; padding: .22rem .58rem; font-weight: 600; font-size: .75rem; margin: 0; }
+.infra-aviso { border: 1px solid var(--cor-borda); border-radius: .55rem; background: var(--bs-body-bg); padding: .65rem 1rem; font-size: .9rem; overflow-wrap: anywhere; }
 .infra-grafico { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1rem; }
 .infra-grafico svg { width: 100%; height: 11rem; overflow: visible; }
 .infra-grafico > :last-child { grid-column: 2; }

@@ -1,5 +1,7 @@
 # Segurança da integração
 
+O webhook pertence exclusivamente ao processo de alertas. No ZimaOS, o caminho `/var/lib/infra-credencial/discord` usa um volume diferente do token de ingestão. Usar arquivo privado 0600 e canal restrito aos operadores. O destino é limitado a HTTPS no Discord, sem redirecionamento ou menções automáticas. Não incluir a URL em variáveis do Compose, argumentos, logs ou mensagens. Em caso de exposição, substituir o webhook e revogar o anterior. O acesso ao canal segue as permissões do Discord e deve acompanhar as mudanças de equipe.
+
 O superadministrador gerencia servidores e revoga credenciais. A consulta exige uma conta ativa e vínculo de leitura por servidor, com exceção do superadministrador. As ações web usam sessão e CSRF. A rota de agentes exige credencial própria. O cadastro não inicia conexões com o endereço informado.
 
 A emissão é uma operação de terminal no ambiente Django. Substitua o ID e o caminho do exemplo pelos valores do servidor e de um arquivo novo, em uma pasta privada fora do projeto.

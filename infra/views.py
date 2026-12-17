@@ -12,7 +12,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from .forms import ServidorForm
 from .indicadores import PERIODOS, historico, resumo
-from .models import Agente, Servidor
+from .models import Agente, Incidente, Servidor
 
 
 # Valor do filtro, título, ícone e explicação do recorte.
@@ -70,7 +70,8 @@ def detalhe(request, pk):
     servidor.estado = servidor.situacao(agora)
     periodo = request.GET.get('horas', '1')
     leitura = resumo(agente, agora)
-    contexto = {'servidor': servidor, 'agente': agente, 'agora': agora, 'leitura': leitura}
+    contexto = {'servidor': servidor, 'agente': agente, 'agora': agora, 'leitura': leitura,
+                'abertos': servidor.incidentes.filter(fim=None)}
     if leitura and periodo in PERIODOS:
         contexto['serie'] = historico(agente, agora, periodo)
     if request.headers.get('HX-Request') == 'true':
@@ -78,6 +79,28 @@ def detalhe(request, pk):
         resposta['X-Infra-Painel'] = '1'
         return resposta
     return render(request, 'infra/detalhe.html', contexto)
+
+
+@login_required
+@require_GET
+@never_cache
+def alertas(request):
+    servidores = Servidor.objects.visiveis(request.user)
+    if not request.user.is_superuser and not servidores.exists():
+        raise PermissionDenied
+    alvo = request.GET.get('servidor')
+    servidor = get_object_or_404(servidores, pk=alvo) if alvo and alvo.isdecimal() and len(alvo) < 19 else None
+    if alvo and not servidor:
+        raise PermissionDenied
+    todos = Incidente.objects.filter(servidor__in=servidores).select_related('servidor')
+    if servidor:
+        todos = todos.filter(servidor=servidor)
+    filtro = request.GET.get('estado', 'todos')
+    ativos = todos.filter(fim=None)
+    exibidos = {'abertos': ativos, 'resolvidos': todos.exclude(fim=None)}.get(filtro, todos)
+    pagina = Paginator(exibidos.prefetch_related('eventos'), 15).get_page(request.GET.get('page'))
+    return render(request, 'infra/alertas.html', {'pagina': pagina, 'servidor': servidor, 'servidores': servidores,
+                  'filtro': filtro, 'ativos': ativos.count(), 'total': todos.count()})
 
 
 @login_required

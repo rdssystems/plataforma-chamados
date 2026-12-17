@@ -8,7 +8,8 @@
         <header class="cabecalho-pagina mb-4">
             <div>
                 <h1 class="h4 mb-1">Notificações</h1>
-                <p class="mb-0">Chamados atribuídos a você, novos comentários e mudanças de status.</p>
+                <p class="mb-0">Atribuições, comentários e mudanças de status dos chamados{% if infra_disponivel %}, além dos alertas de infraestrutura{% endif %}.</p>
+                {% if infra_disponivel %}<a class="btn btn-sm btn-light mt-2" href="{% url 'infra:alertas' %}">Alertas do InfraMonitor</a>{% endif %}
             </div>
             {% if total_nao_lidas > 0 %}
             <form method="post" action="{% url 'notificacoes:marcar_todas' %}">

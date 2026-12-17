@@ -1,6 +1,6 @@
 # ROADMAP.md — implementação incremental
 
-Em 16/12/2026 a primeira etapa foi integrada à aplicação de chamados e testada localmente com SQLite. A validação de PostgreSQL, Docker em execução e VPS segue pendente. Consulte o [registro de mudanças](CHANGELOG.md).
+Em 17/12/2026 o monitoramento do ZimaOS opera com PostgreSQL e Docker. O trabalho de alertas foi antecipado com autorização. A integração de bancos e backups permanece separada. Consulte o [registro de mudanças](CHANGELOG.md).
 
 ## Fase 0 — diagnóstico e aprovação
 - [ ] Inspecionar repositório, hardware, ZimaOS, Docker, rede, PostgreSQL e scripts existentes (somente leitura).
@@ -19,9 +19,9 @@ Aceitação: ambiente isolado sobe, login e permissões funcionam, heartbeat aut
 ## Fase 2 — monitoramento real
 - [x] Coletor Python com fila limitada e importador com novas tentativas, testados localmente.
 - [x] Implementação de CPU, memória, armazenamento, rede, sensores, energia e inventário Docker com histórico curto.
-- [ ] Validar métricas no host e perda de comunicação em ambiente controlado.
+- [x] Validar métricas no host e perda de comunicação em ambiente controlado.
 - [ ] Disponibilidade HTTP/TLS por destinos aprovados.
-- [ ] Histórico, gráficos, estados desatualizados e retenção de métricas.
+- [x] Histórico, gráficos, estados desatualizados e retenção de métricas.
 Aceitação: métricas reais comparadas com ferramentas do host; perda de conexão e recuperação testadas; Docker somente leitura; SSRF e isolamento validados.
 
 ## Fase 3 — PostgreSQL e backups
@@ -31,8 +31,9 @@ Aceitação: métricas reais comparadas com ferramentas do host; perda de conex�
 Aceitação: testar sucesso, falha, parcial, atraso e reenvio idempotente; desligar monitor em teste e comprovar que backup continua; não alterar repositórios de produção.
 
 ## Fase 4 — alertas e operação
-- [ ] Regras, incidentes, deduplicação, cooldown e recuperação.
-- [ ] Telegram, SMTP, webhooks e heartbeat externo.
+- [x] Regras, incidentes, deduplicação, intervalo de silêncio e recuperação das métricas disponíveis.
+- [x] Central de alertas e integração com o sino e webhook Discord.
+- [ ] Instalação do verificador fora do ZimaOS e teste de indisponibilidade real.
 - [ ] Teste de indisponibilidade, documentação de instalação/rollback e recuperação do monitor.
 Aceitação: alertas e recuperação comprovados em ambiente controlado, sem tempestade de notificações; monitoramento externo detecta ausência de heartbeat.
 

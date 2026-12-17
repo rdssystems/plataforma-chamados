@@ -1,5 +1,11 @@
 # ARCHITECTURE.md — arquitetura proposta
 
+## Eventos de infraestrutura · 17/12/2026
+
+O serviço único `alertas` avalia periodicamente as últimas nove amostras. O painel e o serviço compartilham `infra.condicoes`. Para cada par de servidor e recurso o banco permite um incidente aberto. A avaliação bloqueia o cadastro durante a transação, grava transições em EventoAlerta e cria notificações individuais. A publicação no Redis ocorre após confirmação. Um aumento de gravidade pode produzir novo aviso. Duas leituras normais encerram um incidente, com exceção da retomada da coleta. O intervalo de silêncio após recuperação é de cinco minutos para a mesma gravidade ou menor.
+
+EventoAlerta funciona também como fila de saída. O serviço reserva um evento por vez e libera a transação antes do HTTPS. Falhas temporárias usam espera crescente, limitada a cinco tentativas. Uma perda da confirmação HTTP pode causar reenvio. As tabelas de incidentes e eventos persistem independentemente da remoção das amostras antigas. Consultas de saúde do Docker não confirmam o funcionamento interno do banco ou a disponibilidade por HTTP.
+
 ## Coleta local em um único equipamento
 
 O perfil opcional de implantação usa `compose.infra.yaml` junto com `compose.vps.yaml`. A imagem da aplicação é reutilizada pelos dois processos auxiliares. O coletor acessa somente consultas fixas GET de inventário e estatísticas no socket Unix do Docker. Embora o socket esteja montado com `:ro`, seu acesso é privilegiado. O coletor roda como usuário sem privilégios de root, sem rede IP ou credenciais do banco, com limites de CPU e memória. O servidor web e o importador ficam sem acesso ao socket.

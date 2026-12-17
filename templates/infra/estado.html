@@ -1,7 +1,7 @@
 {% if servidor.estado == 'recente' %}
-<span class="infra-estado infra-recente"><i class="bi bi-activity" aria-hidden="true"></i> Sinal recente</span>
+<span class="infra-estado infra-recente"><span class="infra-ponto infra-normal" aria-hidden="true"></span> Sinal recente</span>
 {% elif servidor.estado == 'desatualizado' %}
-<span class="infra-estado infra-desatualizado"><i class="bi bi-clock-history" aria-hidden="true"></i> Desatualizado</span>
+<span class="infra-estado infra-desatualizado"><span class="infra-ponto infra-atencao" aria-hidden="true"></span> Desatualizado</span>
 {% else %}
-<span class="infra-estado infra-desconhecido"><i class="bi bi-question-circle" aria-hidden="true"></i> Desconhecido</span>
+<span class="infra-estado infra-desconhecido"><span class="infra-ponto infra-indefinido" aria-hidden="true"></span> Desconhecido</span>
 {% endif %}

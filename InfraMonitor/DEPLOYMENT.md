@@ -1,5 +1,17 @@
 # Execução e atualização
 
+## Serviço de alertas
+
+Com a coleta habilitada, a atualização cria o serviço `alertas` após a verificação da web. As migrações são aditivas e preservam os chamados. Gravar a URL do webhook por entrada privada no arquivo `/var/lib/infra-credencial/discord` do serviço de alertas, como usuário da aplicação com modo 0600. O processo relê o arquivo a cada ciclo. Para o teste de entrega autorizado, executar `python manage.py monitorar_alertas --teste-discord` nesse serviço. O teste não cria incidente. A fila aguarda enquanto não houver credencial válida.
+
+Para suspender envios, parar apenas o serviço `alertas`. A coleta continua independente. Antes de voltar para uma versão sem alertas, preservar o banco e verificar as notificações que não têm chamado. O código antigo não reconhece essa origem. Evitar desfazer migrações com eventos já persistidos.
+
+## Verificação externa opcional
+
+Executar em outra máquina sempre ligada, com Python 3.10 ou superior e acesso ao ZimaOS pela rede privada. A partir da pasta que contém `agent`, use `python -m agent.vigia IP_TAILSCALE ARQUIVO_PRIVADO ARQUIVO_DE_ESTADO`. O segundo argumento é o caminho para a credencial de envio. Escolher caminhos privados e diferentes fora do repositório. Manter uma única instância supervisionada.
+
+O processo consulta a página de login na porta 8030 a cada minuto, sem autenticação nem redirecionamento. Após três falhas consecutivas envia um aviso. O primeiro sucesso após a falha envia a recuperação. A verificação detecta perda de acesso pelo caminho monitorado, inclusive falha da rede ou da aplicação. Ela depende de energia e internet no equipamento externo. O destino externo ainda precisa ser definido.
+
 ## Desenvolvimento local
 
 Use o ambiente virtual e as dependências da [plataforma de chamados](../README.md). Para um projeto novo, siga primeiro as instruções de criação do banco e do superadministrador. Para atualizar uma instalação de desenvolvimento existente, confira o banco de destino, faça uma [cópia consistente](BACKUP_PROJECT.md) e execute na raiz com o ambiente virtual ativo.

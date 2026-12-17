@@ -1,6 +1,5 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from django.urls import reverse
 
 from chat.tempo_real import publicar_para_usuario
 
@@ -15,6 +14,6 @@ def enviar_notificacao_em_tempo_real(sender, instance, created, raw=False, **kwa
     publicar_para_usuario(instance.destinatario_id, {
         'tipo': 'notificacao',
         'mensagem': instance.mensagem,
-        'url': reverse('chamados:chamado_detail', args=[instance.chamado_id]),
-        'nao_lidas': Notificacao.objects.filter(destinatario_id=instance.destinatario_id, lida=False).count(),
+        'url': instance.destino,
+        'nao_lidas': Notificacao.objects.para(instance.destinatario).filter(lida=False).count(),
     })

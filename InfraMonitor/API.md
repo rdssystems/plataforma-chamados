@@ -1,5 +1,7 @@
 # Sinal de comunicação do agente
 
+O contrato de entrada permanece igual. A central em `/inframonitor/alertas/` aceita GET autenticado, com filtros `servidor` e `estado` (todos, abertos ou resolvidos). O envio ao Discord é uma saída HTTPS do serviço de alertas sem endpoint público de configuração. Apenas o nome do servidor e do recurso, a condição, o horário e a duração quando aplicável seguem para o canal.
+
 A rota implementada é `POST /api/v1/agents/heartbeat/`. Use HTTPS com certificado validado, `Authorization: Bearer <token>` e `Content-Type: application/json`. O servidor é determinado pela credencial. A API não recebe um ID de servidor nem aceita a sessão web como autenticação.
 
 Exemplo de formato, com data ilustrativa. Gere um UUID novo a cada sinal, use o instante real em UTC e preserve ambos em reenvios.

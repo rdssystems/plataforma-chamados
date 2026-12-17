@@ -5,16 +5,16 @@
 <div class="row row-cols-2 row-cols-xl-4 g-3">
     <div class="col">
         <div class="card card-body shadow-sm h-100">
-            <span class="infra-rotulo"><i class="bi bi-cpu me-1" aria-hidden="true"></i> Processador</span>
+            <div class="infra-cabecalho"><span class="infra-rotulo">Processador</span>{% include 'infra/ponto.html' with item=leitura.condicoes.cpu texto=True only %}</div>
             <strong class="h3 my-2">{% if leitura.dados.cpu != None %}{{ leitura.dados.cpu|floatformat:1 }}%{% else %}—{% endif %}</strong>
             {% if leitura.dados.cpu != None %}<meter class="infra-medidor" aria-label="CPU utilizada" min="0" max="100" value="{{ leitura.dados.cpu|stringformat:'f' }}"></meter>{% endif %}
-            <span class="indicador-detalhe mt-2">{% if leitura.dados.temperaturas.CPU != None %}{{ leitura.dados.temperaturas.CPU|floatformat:1 }} °C{% else %}Sem sensor de CPU{% endif %}</span>
+            <span class="indicador-detalhe mt-2">{% include 'infra/ponto.html' with item=leitura.condicoes.temp_CPU only %}{% if leitura.dados.temperaturas.CPU != None %}{{ leitura.dados.temperaturas.CPU|floatformat:1 }} °C{% else %}Sem sensor de CPU{% endif %}</span>
         </div>
     </div>
     {% for recurso in leitura.recursos %}
     <div class="col">
         <div class="card card-body shadow-sm h-100">
-            <span class="infra-rotulo">{{ recurso.nome }}</span>
+            <div class="infra-cabecalho"><span class="infra-rotulo">{{ recurso.nome }}</span>{% include 'infra/ponto.html' with item=recurso.condicao texto=True only %}</div>
             {% if recurso.total %}
             <strong class="h3 my-2">{{ recurso.percentual|floatformat:1 }}%</strong>
             <meter class="infra-medidor" aria-label="{{ recurso.nome }} em uso" min="0" max="100" value="{{ recurso.percentual|stringformat:'f' }}"></meter>

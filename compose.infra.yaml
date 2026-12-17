@@ -45,6 +45,27 @@ services:
     depends_on:
       web:
         condition: service_healthy
+  alertas:
+    image: ${COMPOSE_PROJECT_NAME}-web
+    pull_policy: never
+    command: ["python", "manage.py", "monitorar_alertas"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 160m
+    cpus: 0.25
+    environment:
+      DEBUG: "False"
+      SECRET_KEY: ${SECRET_KEY:?Defina SECRET_KEY}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - infra_discord:/var/lib/infra-credencial
+    depends_on:
+      web:
+        condition: service_healthy
 volumes:
+  infra_discord:
   infra_fila:
   infra_credencial:

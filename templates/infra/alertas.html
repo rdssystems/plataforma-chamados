@@ -1,0 +1,55 @@
+{% extends 'infra/base.html' %}
+{% block title %}Central de alertas · InfraMonitor{% endblock %}
+{% block content %}
+<header class="cabecalho-pagina mb-4">
+    <div>
+        <a href="{% url 'infra:painel' %}" class="small"><i class="bi bi-arrow-left" aria-hidden="true"></i> InfraMonitor</a>
+        <h1 class="h4 mt-2 mb-1">Central de alertas</h1>
+        <p class="mb-0">{{ ativos }} em aberto · {{ total }} no histórico</p>
+    </div>
+    <a class="btn btn-light btn-sm" href="{{ request.get_full_path }}"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Atualizar</a>
+</header>
+<div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+    <nav class="nav nav-pills gap-1" aria-label="Situação do incidente">
+        <a class="nav-link {% if filtro == 'todos' %}active{% endif %}" href="{% querystring estado='todos' page=None %}">Todos</a>
+        <a class="nav-link {% if filtro == 'abertos' %}active{% endif %}" href="{% querystring estado='abertos' page=None %}">Em aberto</a>
+        <a class="nav-link {% if filtro == 'resolvidos' %}active{% endif %}" href="{% querystring estado='resolvidos' page=None %}">Resolvidos</a>
+    </nav>
+    <form class="d-flex gap-2">
+        <input type="hidden" name="estado" value="{{ filtro }}">
+        <select name="servidor" class="form-select form-select-sm" aria-label="Servidor">
+            <option value="">Todos os servidores</option>
+            {% for s in servidores %}<option value="{{ s.pk }}" {% if s.pk == servidor.pk %}selected{% endif %}>{{ s.nome }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-sm btn-outline-primary">Filtrar</button>
+    </form>
+</div>
+<section class="card shadow-sm mb-3" aria-label="Histórico dos incidentes">
+    {% for i in pagina %}
+    <article class="card-body border-bottom text-break">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            {% if i.fim %}<span class="infra-estado infra-recente">Resolvido</span>{% else %}{% include 'infra/ponto.html' with nivel=i.nivel texto=True only %}{% endif %}
+            <h2 class="h6 mb-0">{{ i.recurso }}</h2>
+            <a class="ms-auto" href="{% url 'infra:detalhe' i.servidor_id %}">{{ i.servidor.nome }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+        <p class="mb-1 mt-2">{{ i.detalhe }}</p>
+        <div class="small text-muted">Início em {{ i.inicio|date:"d/m/Y H:i" }}{% if i.fim %} · Fim em {{ i.fim|date:"d/m/Y H:i" }}{% endif %}</div>
+        <details class="small mt-2">
+            <summary>Eventos e entregas ao Discord</summary>
+            {% for e in i.eventos.all %}
+            <div class="mt-2">{% include 'infra/ponto.html' with nivel=e.nivel only %}{{ e.criado_em|date:"d/m H:i" }} · {{ e.detalhe }} ·
+            {% if e.enviado_em %}Enviado às {{ e.enviado_em|date:"H:i" }}{% elif e.enviar_em %}Pendente{% else %}Falha{% endif %}{% if e.erro %} ({{ e.erro }}){% endif %}</div>
+            {% endfor %}
+        </details>
+    </article>
+    {% empty %}
+    <div class="card-body text-center py-5">
+        <i class="bi bi-bell fs-3 text-muted" aria-hidden="true"></i>
+        <h2 class="h5 mt-3">Nenhum incidente neste filtro</h2>
+        <p class="text-muted mb-0">Consulte as leituras do servidor para verificar a última coleta.</p>
+    </div>
+    {% endfor %}
+</section>
+{% include 'partials/paginacao.html' with page_obj=pagina %}
+{% include 'infra/legenda.html' %}
+{% endblock %}

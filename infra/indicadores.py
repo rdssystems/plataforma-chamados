@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from .condicoes import Condicao, classificar, percentual
 from .models import JANELA_SINAL
 
 ESTADOS = {'running': 'Em execução', 'paused': 'Pausado', 'restarting': 'Reiniciando',
@@ -8,26 +9,32 @@ SAUDE = {'healthy': 'Saudável', 'unhealthy': 'Falha', 'health: starting': 'Inic
 PERIODOS = {'1': '1 hora', '6': '6 horas', '24': '24 horas'}
 
 
-def percentual(total, livre):
-    return round(100 * (total - livre) / total, 1) if total else None
-
-
 def resumo(agente, agora):
     ultima = agente.amostras.order_by('-coletada_em').first() if agente else None
     if not ultima:
         return None
     dados = ultima.dados
+    antiga = ultima.coletada_em < agora - JANELA_SINAL
+    condicoes = classificar(dados)
+    if antiga:
+        condicoes = {k: Condicao(v.nome, 'indefinido', 'Leitura antiga') for k, v in condicoes.items()}
+    sensores = [(nome, valor, condicoes['temp_' + nome]) for nome, valor in dados['temperaturas'].items()]
     recursos = []
     for nome, rotulo in [('ram', 'Memória RAM'), ('disco', 'Armazenamento'), ('swap', 'Swap')]:
         total = dados[nome + '_total']
         livre = dados[nome + '_livre']
         recursos.append({'nome': rotulo, 'percentual': percentual(total, livre), 'total': total,
-                         'usado': total - livre, 'livre': livre})
+                         'usado': total - livre, 'livre': livre, 'condicao': condicoes[nome]})
     containers = dados['containers']
     for item in containers or []:
+        item['condicao'] = condicoes['docker/' + item['nome']]
+        item['saude_nivel'] = 'indefinido' if antiga else {
+            'healthy': 'normal', 'unhealthy': 'critico', 'health: starting': 'atencao',
+        }.get(item['saude'], 'indefinido')
         item['situacao'] = ESTADOS.get(item['estado'], item['estado'])
-        item['verificacao'] = SAUDE.get(item['saude'], '—')
-    return {'quando': ultima.coletada_em, 'antiga': ultima.coletada_em < agora - JANELA_SINAL,
+        item['verificacao'] = SAUDE.get(item['saude'], 'Sem verificação')
+    return {'quando': ultima.coletada_em, 'antiga': antiga, 'condicoes': condicoes, 'sensores': sensores,
+            'verificados': sum(c['saude'] == 'healthy' and c['estado'] == 'running' for c in containers or []),
             'recursos': recursos, 'dados': dados, 'dias': dados['uptime'] // 86400,
             'horas': (dados['uptime'] % 86400) // 3600, 'minutos': (dados['uptime'] % 3600) // 60,
             'rodando': sum(c['estado'] == 'running' for c in containers or [])}

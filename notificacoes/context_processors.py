@@ -5,7 +5,7 @@ def notificacoes_context(request):
     # Será conectado ao modelo Notificacao na etapa 3
     try:
         from notificacoes.models import Notificacao
-        qs = Notificacao.objects.filter(destinatario=request.user)
+        qs = Notificacao.objects.para(request.user)
         return {
             'notificacoes_nao_lidas_count': qs.filter(lida=False).count(),
             'notificacoes_recentes': qs.order_by('-criada_em')[:5]

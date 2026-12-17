@@ -7,6 +7,7 @@
         <p class="cabecalho-sobretitulo mb-2">Infraestrutura · Visão geral</p>
         <h1 class="h3 mb-2">InfraMonitor</h1>
         <p class="mb-0">Acompanhe a comunicação dos servidores e consulte as plataformas vinculadas.</p>
+        <a class="btn btn-light mt-3" href="{% url 'infra:alertas' %}"><i class="bi bi-bell" aria-hidden="true"></i> Central de alertas</a>
         {% if user.is_superuser %}
         <a href="{% url 'infra:novo' %}" class="btn btn-light mt-3"><i class="bi bi-plus-lg" aria-hidden="true"></i> Cadastrar servidor</a>
         {% endif %}

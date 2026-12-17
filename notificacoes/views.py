@@ -14,7 +14,7 @@ class NotificacaoListView(LoginRequiredMixin, ListView):
     paginate_by = 20
 
     def get_queryset(self):
-        qs = Notificacao.objects.filter(destinatario=self.request.user).select_related('chamado')
+        qs = Notificacao.objects.para(self.request.user).select_related('chamado', 'alerta__incidente')
         filtro = self.request.GET.get('filtro', '')
         if filtro == 'nao_lidas':
             qs = qs.filter(lida=False)
@@ -25,13 +25,13 @@ class NotificacaoListView(LoginRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['filtro'] = self.request.GET.get('filtro', '')
-        context['total_nao_lidas'] = Notificacao.objects.filter(destinatario=self.request.user, lida=False).count()
+        context['total_nao_lidas'] = Notificacao.objects.para(self.request.user).filter(lida=False).count()
         return context
 
 
 class NotificacaoMarcarLidaView(LoginRequiredMixin, View):
     def post(self, request, pk):
-        notificacao = get_object_or_404(Notificacao, pk=pk, destinatario=request.user)
+        notificacao = get_object_or_404(Notificacao.objects.para(request.user), pk=pk)
         notificacao.lida = True
         notificacao.save(update_fields=['lida'])
 
@@ -44,6 +44,6 @@ class NotificacaoMarcarLidaView(LoginRequiredMixin, View):
 
 class NotificacaoMarcarTodasLidasView(LoginRequiredMixin, View):
     def post(self, request):
-        Notificacao.objects.filter(destinatario=request.user, lida=False).update(lida=True)
+        Notificacao.objects.para(request.user).filter(lida=False).update(lida=True)
         messages.success(request, "Todas as notificações foram marcadas como lidas.")
         return redirect('notificacoes:notificacao_list')

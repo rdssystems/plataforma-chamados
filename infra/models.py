@@ -111,3 +111,33 @@ class Amostra(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=['agente', 'evento'], name='infra_amostra_unica')]
         indexes = [models.Index(fields=['agente', '-coletada_em'], name='infra_amostra_tempo')]
+
+
+class Incidente(models.Model):
+    servidor = models.ForeignKey(Servidor, on_delete=models.CASCADE, related_name='incidentes')
+    chave = models.CharField(max_length=220)
+    recurso = models.CharField(max_length=220)
+    nivel = models.CharField(max_length=12)
+    detalhe = models.CharField(max_length=240)
+    inicio = models.DateTimeField()
+    fim = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-inicio', '-pk']
+        constraints = [models.UniqueConstraint(
+            fields=['servidor', 'chave'], condition=Q(fim__isnull=True), name='infra_incidente_aberto',
+        )]
+
+
+class EventoAlerta(models.Model):
+    incidente = models.ForeignKey(Incidente, on_delete=models.CASCADE, related_name='eventos')
+    criado_em = models.DateTimeField()
+    nivel = models.CharField(max_length=12)
+    detalhe = models.CharField(max_length=240)
+    tentativas = models.PositiveSmallIntegerField(default=0)
+    enviar_em = models.DateTimeField(null=True, blank=True, db_index=True)
+    enviado_em = models.DateTimeField(null=True, blank=True)
+    erro = models.CharField(max_length=40, blank=True)
+
+    class Meta:
+        ordering = ['-pk']
